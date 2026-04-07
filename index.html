@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Answer Database</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 40px 36px;
+    }
+
+    .header { margin-bottom: 32px; }
+    .header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, #6c63ff, #48cfad);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    h1 { font-size: 22px; font-weight: 700; }
+    .subtitle { color: rgba(255,255,255,0.5); font-size: 14px; }
+
+    .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 28px 0; }
+
+    .field { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.75); }
+    .req { color: #ff6b6b; }
+
+    input[type="text"] {
+      width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 14px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.25); }
+    input[type="text"]:focus {
+      outline: none; border-color: #6c63ff;
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.2);
+    }
+
+    .kw-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .kw-row { display: flex; gap: 8px; }
+    .kw-row input { flex: 1; }
+
+    .btn-remove {
+      width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0;
+      border: 1px solid rgba(255,107,107,0.3); background: rgba(255,107,107,0.1);
+      color: #ff6b6b; cursor: pointer; font-size: 14px;
+    }
+    .btn-remove:hover { background: rgba(255,107,107,0.2); }
+
+    .btn-add {
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px dashed rgba(108,99,255,0.5); background: transparent;
+      color: #6c63ff; cursor: pointer;
+    }
+    .btn-add:hover { background: rgba(108,99,255,0.1); }
+
+    .alert {
+      padding: 12px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 20px;
+    }
+    .alert.success { background: rgba(72,207,173,0.15); border: 1px solid rgba(72,207,173,0.4); color: #48cfad; }
+    .alert.error   { background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.4); color: #ff6b6b; }
+
+    .btn-submit {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #6c63ff, #4b44cc);
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+      letter-spacing: 0.3px; box-shadow: 0 4px 20px rgba(108,99,255,0.35);
+      transition: opacity 0.2s;
+    }
+    .btn-submit:hover { opacity: 0.9; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-submit.success-btn {
+      background: linear-gradient(135deg, #48cfad, #0d8a6a);
+      box-shadow: 0 4px 20px rgba(72,207,173,0.35);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { display: inline-block; animation: spin 1s linear infinite; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="header-row">
+      <div class="icon">⚡</div>
+      <h1>Answer Database</h1>
+    </div>
+    <p class="subtitle">Trigger your n8n workflow with brand &amp; keyword data</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <label>Brand Name <span class="req">*</span></label>
+    <input type="text" id="brandName" placeholder="e.g. Acme Corp" />
+  </div>
+
+  <div class="field">
+    <label>Domain (Without https or www)<span class="req">*</span></label>
+    <input type="text" id="domain" placeholder="e.g. acmecorp.com" />
+  </div>
+
+  <div class="field">
+    <label>Main Product <span class="req">*</span></label>
+    <input type="text" id="mainProduct" placeholder="e.g. Cloud Storage Platform" />
+  </div>
+
+  <div class="field">
+    <label>Main Keyword <span class="req">*</span></label>
+    <input type="text" id="mainKeyword" placeholder="e.g. cloud storage for business" />
+  </div>
+
+  <div class="field" style="margin-bottom: 32px;">
+    <label>Secondary Keywords</label>
+    <input type="text" id="secondaryKeywords" placeholder="e.g. keyword one, keyword two, keyword three" />
+    <p style="margin-top:7px; font-size:12px; color:rgba(255,255,255,0.35);">Separate multiple keywords with a comma</p>
+  </div>
+
+  <div id="alert" style="display:none;"></div>
+
+  <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">⚡ Trigger Workflow</button>
+</div>
+
+<script>
+  const WEBHOOK_URL = "https://n8n-smartmarketer.duckdns.org/webhook/a9e470c5-1d90-4be7-bf7a-4a5a5feca194";
+
+  function addKeyword() {
+    const list = document.getElementById("kwList");
+    const count = list.children.length + 1;
+    const row = document.createElement("div");
+    row.className = "kw-row";
+    row.innerHTML = `
+      <input type="text" placeholder="Keyword ${count}" />
+      <button class="btn-remove" onclick="removeKeyword(this)">✕</button>
+    `;
+    list.appendChild(row);
+  }
+
+  function removeKeyword(btn) {
+    btn.parentElement.remove();
+    // Re-number placeholders
+    document.querySelectorAll("#kwList .kw-row input").forEach((inp, i) => {
+      inp.placeholder = `Keyword ${i + 1}`;
+    });
+  }
+
+  function showAlert(type, msg) {
+    const el = document.getElementById("alert");
+    el.className = `alert ${type}`;
+    el.textContent = (type === "success" ? "✅ " : "⚠️ ") + msg;
+    el.style.display = "block";
+  }
+
+  function hideAlert() {
+    document.getElementById("alert").style.display = "none";
+  }
+
+  function resetForm() {
+    ["brandName","domain","mainProduct","mainKeyword"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("secondaryKeywords").value = "";
+    hideAlert();
+    const btn = document.getElementById("submitBtn");
+    btn.textContent = "⚡ Trigger Workflow";
+    btn.classList.remove("success-btn");
+    btn.onclick = handleSubmit;
+  }
+
+  async function handleSubmit() {
+    const brandName   = document.getElementById("brandName").value.trim();
+    const domain      = document.getElementById("domain").value.trim();
+    const mainProduct = document.getElementById("mainProduct").value.trim();
+    const mainKeyword = document.getElementById("mainKeyword").value.trim();
+
+    const secondaryKeywords = document.getElementById("secondaryKeywords").value
+      .split(",").map(k => k.trim()).filter(Boolean);
+
+    if (!brandName || !domain || !mainProduct || !mainKeyword) {
+      showAlert("error", "Please fill in all required fields.");
+      return;
+    }
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner">⟳</span> Sending...`;
+    hideAlert();
+
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brandName, domain, mainProduct, mainKeyword, secondaryKeywords }),
+      });
+
+      if (res.ok) {
+        showAlert("success", "Workflow triggered successfully! Your data is being processed.");
+        btn.textContent = "✦ Run Again";
+        btn.classList.add("success-btn");
+      } else {
+        showAlert("error", `Request failed with status ${res.status}.`);
+        btn.textContent = "⚡ Trigger Workflow";
+      }
+    } catch {
+      showAlert("error", "Could not reach the webhook. Check the URL and your network.");
+      btn.textContent = "⚡ Trigger Workflow";
+    }
+
+    btn.disabled = false;
+  }
+</script>
+</body>
+</html>
